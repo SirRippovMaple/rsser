@@ -65,4 +65,15 @@ public class FeedRotationService {
 
         return new ArrayList<>(window);
     }
+
+    /**
+     * Returns the next cron trigger time after now for the given schedule,
+     * or null if there is none (shouldn't happen with standard cron expressions).
+     */
+    public Instant getNextTrigger(FeedSchedule schedule) {
+        CronExpression cron = CronExpression.parse(schedule.getCron());
+        LocalDateTime nowLocal = LocalDateTime.ofInstant(Instant.now(), ZoneOffset.UTC);
+        LocalDateTime next = cron.next(nowLocal);
+        return next != null ? next.toInstant(ZoneOffset.UTC) : null;
+    }
 }

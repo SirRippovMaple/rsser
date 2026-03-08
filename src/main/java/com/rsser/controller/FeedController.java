@@ -36,6 +36,10 @@ import java.io.File;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Slf4j
@@ -149,9 +153,21 @@ public class FeedController {
 
             SyndFeedOutput output = new SyndFeedOutput();
             String xml = output.outputString(feed);
-            return ResponseEntity.ok()
-                    .contentType(MediaType.valueOf("application/rss+xml;charset=UTF-8"))
-                    .body(xml);
+
+            ResponseEntity.BodyBuilder response = ResponseEntity.ok()
+                    .contentType(MediaType.valueOf("application/rss+xml;charset=UTF-8"));
+
+            Instant nextTrigger = feedRotationService.getNextTrigger(schedule);
+            if (nextTrigger != null) {
+                long maxAge = java.time.Duration.between(Instant.now(), nextTrigger).getSeconds();
+                if (maxAge > 0) {
+                    response.header(HttpHeaders.CACHE_CONTROL, "public, max-age=" + maxAge);
+                    response.header(HttpHeaders.EXPIRES, DateTimeFormatter.RFC_1123_DATE_TIME
+                            .format(ZonedDateTime.ofInstant(nextTrigger, ZoneOffset.UTC)));
+                }
+            }
+
+            return response.body(xml);
         } catch (Exception e) {
             log.error("Error generating feed for {}", feedName, e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error generating feed");
@@ -185,6 +201,7 @@ public class FeedController {
         FileSystemResource resource = new FileSystemResource(audioFile);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(contentType))
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=604800")
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
                 .contentLength(audioFile.length())
                 .body(resource);
