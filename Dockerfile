@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y maven && \
     mvn package -DskipTests && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 
