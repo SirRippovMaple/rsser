@@ -1,0 +1,10 @@
+services:
+  rsser:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./example-feeds:/feeds
+    environment:
+      - RSSER_ROOT_FOLDER=/feeds
+      - RSSER_BASE_URL=http://localhost:8080

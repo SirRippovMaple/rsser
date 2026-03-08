@@ -1,0 +1,14 @@
+{
+  "title": "My Podcast",
+  "description": "An example audio feed served by rsser",
+  "author": "Podcast Author",
+  "language": "en",
+  "image_url": "https://example.com/cover.jpg",
+  "start_date": "2026-03-01T00:00:00Z",
+  "cron": "0 0 8 * * *",
+  "file_order": [
+    "episode01.mp3",
+    "episode02.mp3",
+    "episode03.mp3"
+  ]
+}
